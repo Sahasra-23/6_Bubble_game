@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An interactive 6-Bubble Crossing Game simulation with a pastel pink aesthetic.">
+    <title>6-Bubble Crossing Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b75e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                <path d="M2 12h20"></path>
+            </svg>
+            <h1 id="main-title">6-Bubble Crossing Game</h1>
+            <span id="game-status-badge" class="badge badge-playing">In Progress</span>
+        </div>
+        
+        <div class="controls">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="red-seed-select" style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Red Bubble:</label>
+                <select id="red-seed-select" class="btn" aria-label="Select Red Bubble position">
+                    <option value="random">Random</option>
+                    <option value="1">Bubble 1</option>
+                    <option value="2">Bubble 2</option>
+                    <option value="3">Bubble 3</option>
+                    <option value="4">Bubble 4</option>
+                    <option value="5">Bubble 5</option>
+                    <option value="6">Bubble 6</option>
+                    <option value="7">Bubble 7</option>
+                </select>
+            </div>
+            <button id="btn-restart" class="btn btn-primary" title="Reset game board">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                </svg>
+                Restart
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Left Column: Visual Board -->
+        <section class="glass-card" aria-labelledby="visual-board-title">
+            <h2 id="visual-board-title" class="card-title">
+                Visual Board
+                <span id="stats-display" style="font-size: 0.8rem; color: var(--text-secondary); font-weight: normal;">
+                    Crossed: <strong id="crossed-count" style="color: #42826a">0/6</strong>
+                </span>
+            </h2>
+            
+            <div class="visualizer-container">
+                <svg id="svg-board" viewBox="0 0 300 300" aria-label="Circular bubble board">
+                    <!-- Nodes generated dynamically -->
+                </svg>
+                
+                <!-- Action Control Card -->
+                <div id="action-card" class="action-card">
+                    <div class="action-header">
+                        <span style="font-weight: 600; font-size: 0.95rem;">Select Direction for Bubble <span id="selected-bubble-num" style="color: #b75e77">-</span></span>
+                        <span id="action-card-status" style="font-size: 0.75rem; font-weight: 600;" class="badge">Valid Start</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="btn-move-cw" class="btn-direction" aria-label="Move Clockwise">
+                            <span>Clockwise (CW)</span>
+                            <span id="cw-preview" class="move-preview-text">Count 6 steps CW</span>
+                        </button>
+                        <button id="btn-move-ccw" class="btn-direction" aria-label="Move Counter-Clockwise">
+                            <span>Counter-Clockwise (CCW)</span>
+                            <span id="ccw-preview" class="move-preview-text">Count 6 steps CCW</span>
+                        </button>
+                    </div>
+                    <div id="invalid-reason-box" class="invalid-reason">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <span id="invalid-reason-text">This move is invalid!</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Interactive Console -->
+        <section class="glass-card terminal-panel" aria-labelledby="terminal-title">
+            <h2 id="terminal-title" class="card-title">
+                Console Output
+                <div class="terminal-header-controls" aria-hidden="true">
+                    <span class="terminal-dot"></span>
+                    <span class="terminal-dot"></span>
+                    <span class="terminal-dot"></span>
+                </div>
+            </h2>
+            
+            <div class="terminal-content">
+                <div id="terminal-output" class="terminal-output" role="log" aria-live="polite">
+                    <!-- Steps and states printed here -->
+                </div>
+                <div class="terminal-input-container">
+                    <span class="terminal-prompt" aria-hidden="true">player@bubble-game:~$</span>
+                    <input type="text" id="terminal-input" class="terminal-input" autofocus autocomplete="off" spellcheck="false" placeholder="Type start command (e.g. 'start 5 cw')..." aria-label="Terminal command prompt">
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Rules Section -->
+        <section class="glass-card details-section" aria-labelledby="rules-title">
+            <h2 id="rules-title" class="card-title">Rules of the Game</h2>
+            <div class="rules-container">
+                <div class="rule-group">
+                    <h3>Setup & Goal</h3>
+                    <ul>
+                        <li>There are <strong>7 bubbles</strong> arranged in a circle, labeled 1 to 7.</li>
+                        <li>One bubble is randomly selected as the <strong>Red Bubble</strong>.</li>
+                        <li>The remaining 6 are <strong>Empty Bubbles</strong>.</li>
+                        <li><strong>Goal</strong>: Cross all 6 empty bubbles.</li>
+                    </ul>
+                </div>
+                <div class="rule-group">
+                    <h3>Movement & Restrictions</h3>
+                    <ul>
+                        <li>Select a starting bubble and direction: <strong>Clockwise (CW)</strong> or <strong>Anticlockwise (CCW)</strong>.</li>
+                        <li>Count exactly <strong>6 steps</strong> in the chosen direction. The starting bubble counts as step 1.</li>
+                        <li>The <strong>Red Bubble</strong> can never be crossed, entered, or counted through. Paths crossing it are invalid.</li>
+                        <li>You cannot start a move from an <strong>already crossed</strong> bubble.</li>
+                        <li>Already crossed bubbles are still counted if they are passed through during a move.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 6-Bubble Crossing Game. Pair-programmed with Sahasra.</p>
+    </footer>
+
+    <script src="game.js"></script>
+</body>
+</html>
